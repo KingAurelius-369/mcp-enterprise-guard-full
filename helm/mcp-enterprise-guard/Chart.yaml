@@ -1,0 +1,4 @@
+apiVersion: v2
+name: mcp-enterprise-guard
+description: Helm chart for mcp-enterprise-guard
+version: 0.1.0

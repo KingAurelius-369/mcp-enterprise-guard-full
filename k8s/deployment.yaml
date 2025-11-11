@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-enterprise-guard
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: mcp-enterprise-guard
+  template:
+    metadata:
+      labels:
+        app: mcp-enterprise-guard
+    spec:
+      serviceAccountName: mcp-msi-sa
+      containers:
+        - name: mcp-enterprise-guard
+          image: REPLACE_WITH_REGISTRY/mcp-enterprise-guard:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: AZURE_TENANT_ID
+              value: "REPLACE"
+            - name: AZURE_KEY_VAULT_NAME
+              value: "REPLACE_KEYVAULT_NAME"
+            - name: ALLOWED_GROUP_ID
+              value: "REPLACE_GROUP_GUID"
+            - name: LOG_ANALYTICS_WORKSPACE_ID
+              value: "REPLACE_LOG_ANALYTICS_ID"

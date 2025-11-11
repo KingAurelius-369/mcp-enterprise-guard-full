@@ -1,0 +1,12 @@
+image:
+  repository: REPLACE_WITH_REGISTRY/mcp-enterprise-guard
+  tag: latest
+replicas: 2
+serviceAccount:
+  create: false
+  name: mcp-msi-sa
+env:
+  AZURE_TENANT_ID: ""
+  AZURE_KEY_VAULT_NAME: ""
+  ALLOWED_GROUP_ID: ""
+  LOG_ANALYTICS_WORKSPACE_ID: ""

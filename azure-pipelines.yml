@@ -1,0 +1,51 @@
+trigger:
+  branches:
+    include:
+      - main
+
+variables:
+  imageName: mcp-enterprise-guard
+  registry: $(ACR_NAME).azurecr.io
+
+stages:
+- stage: Build
+  displayName: Build & Scan
+  jobs:
+  - job: Build
+    pool:
+      vmImage: 'ubuntu-latest'
+    steps:
+      - task: UsePythonVersion@0
+        inputs:
+          versionSpec: '3.12'
+      - script: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+        displayName: Install dependencies
+      - script: |
+          docker build -t $(registry)/$(imageName):$(Build.BuildId) .
+          docker push $(registry)/$(imageName):$(Build.BuildId)
+        displayName: Build & push Docker image
+      - script: |
+          sudo apt-get install -y trivy
+          trivy image --exit-code 1 $(registry)/$(imageName):$(Build.BuildId)
+        displayName: Scan Docker image
+
+- stage: Deploy
+  displayName: Deploy to AKS
+  dependsOn: Build
+  jobs:
+  - deployment: Deploy
+    environment: 'aks-prod'
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - task: AzureCLI@2
+            inputs:
+              azureSubscription: '$(AZURE_SERVICE_CONNECTION)'
+              scriptType: 'bash'
+              scriptLocation: 'inlineScript'
+              inlineScript: |
+                az aks get-credentials --resource-group $(AKS_RG) --name $(AKS_CLUSTER)
+                helm upgrade --install mcp-enterprise-guard helm/mcp-enterprise-guard                   --set image.repository=$(registry)/$(imageName)                   --set image.tag=$(Build.BuildId)

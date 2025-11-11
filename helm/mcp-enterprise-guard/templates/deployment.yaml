@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "mcp-enterprise-guard.fullname" . }}
+spec:
+  replicas: {{ .Values.replicas }}
+  selector:
+    matchLabels:
+      app: {{ include "mcp-enterprise-guard.name" . }}
+  template:
+    metadata:
+      labels:
+        app: {{ include "mcp-enterprise-guard.name" . }}
+    spec:
+      serviceAccountName: {{ .Values.serviceAccount.name }}
+      containers:
+        - name: mcp-enterprise-guard
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          ports:
+            - containerPort: 8080
+          env:
+            - name: AZURE_TENANT_ID
+              value: "{{ .Values.env.AZURE_TENANT_ID }}"
+            - name: AZURE_KEY_VAULT_NAME
+              value: "{{ .Values.env.AZURE_KEY_VAULT_NAME }}"
+            - name: ALLOWED_GROUP_ID
+              value: "{{ .Values.env.ALLOWED_GROUP_ID }}"
+            - name: LOG_ANALYTICS_WORKSPACE_ID
+              value: "{{ .Values.env.LOG_ANALYTICS_WORKSPACE_ID }}"
